@@ -1,0 +1,83 @@
+spring:
+  application:
+    name: springboot-starter-template
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+server:
+  port: 8080
+  shutdown: graceful
+  forward-headers-strategy: framework
+  tomcat:
+    connection-timeout: 5s
+    threads:
+      max: 200
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: "never"
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+logging:
+  level:
+    root: INFO
+    com.springboot.template: INFO
+
+app:
+  security:
+    enabled: true
+  request-id:
+    header: X-Request-Id
+  zookeeper:
+    enabled: false
+    connect-string: "localhost:2181"
+    session-timeout: 10s
+    connection-timeout: 5s
+    base-path: "/springboot-starter-template"
+    config-path: ""
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+    import: "optional:file:./config/dev/zookeeper-dev.properties"
+app:
+  zookeeper:
+    enabled: false
+  security:
+    enabled: false
+
+---
+spring:
+  config:
+    activate:
+      on-profile: stage
+    import: "optional:file:./config/stage/zookeeper-stage.properties"
+app:
+  zookeeper:
+    enabled: true
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+    import: "optional:file:./config/prod/zookeeper-prod.properties"
+app:
+  zookeeper:
+    enabled: true
